@@ -201,4 +201,47 @@ describe("Notes", () => {
     const stored = JSON.parse(window.localStorage.getItem("notes_store") || "[]");
     expect(stored.some((n: { title: string }) => n.title === "Boiler service, Kieran")).toBe(false);
   });
+
+  it("[AC-014] filters the list live as the user types into the search field", async () => {
+    const wrapper = await mountNotes();
+
+    expect(wrapper.text()).toContain("Meter readings, flat 2B");
+    expect(wrapper.text()).toContain("Bike parts to order");
+
+    const search = wrapper.find('input[type="search"]');
+    await search.setValue("Kieran");
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("Boiler service, Kieran");
+    expect(wrapper.text()).not.toContain("Meter readings, flat 2B");
+    expect(wrapper.text()).not.toContain("Bike parts to order");
+  });
+
+  it("[AC-015] shows a no-results indicator when the search term matches no notes", async () => {
+    const wrapper = await mountNotes();
+
+    const search = wrapper.find('input[type="search"]');
+    await search.setValue("xyzzyimpossibleterm");
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("No note contains “xyzzyimpossibleterm”.");
+    expect(wrapper.text()).not.toContain("Boiler service, Kieran");
+  });
+
+  it("[AC-016] restores the full most-recently-edited list once the search field is cleared", async () => {
+    const wrapper = await mountNotes();
+
+    const search = wrapper.find('input[type="search"]');
+    await search.setValue("Kieran");
+    await flushPromises();
+    expect(wrapper.text()).not.toContain("Meter readings, flat 2B");
+
+    await search.setValue("");
+    await flushPromises();
+
+    const titles = wrapper.findAll("tbody tr td:nth-child(2) button").map((b) => b.text());
+    expect(titles[0]).toBe("Boiler service, Kieran");
+    expect(titles[1]).toBe("Meter readings, flat 2B");
+    expect(wrapper.text()).toContain("Bike parts to order");
+  });
 });

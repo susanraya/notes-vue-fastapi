@@ -129,3 +129,12 @@ export function restoreNote(note: NoteRecord): NoteRecord {
   }
   return note;
 }
+
+// AC-014 / AC-015 / AC-016: a blank (or whitespace-only) term matches everything, so
+// clearing the search field restores the full list in whatever order it was given.
+// Otherwise a note matches when its title or its text contains the term, ignoring case.
+export function searchNotes(notes: NoteRecord[], term: string): NoteRecord[] {
+  const q = term.trim().toLowerCase();
+  if (!q) return notes;
+  return notes.filter((n) => `${n.title} ${n.content}`.toLowerCase().includes(q));
+}

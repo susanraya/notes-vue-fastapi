@@ -5,7 +5,7 @@ import { Select } from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
-import { seedNotes, deleteNote } from "@/lib/notesStore";
+import { seedNotes, deleteNote, searchNotes } from "@/lib/notesStore";
 
 const { IconX, IconAlertCircle, IconCheckCircle } = Icons;
 const navigate = useNavigate();
@@ -145,12 +145,9 @@ const inView = (note) => {
 
 // AC-011 / AC-012: notes.value is already most-recently-edited first (the notes
 // store sorts it that way), so filtering keeps that order with no resort here.
-const filtered = computed(() => {
-  const q = query.value.trim().toLowerCase();
-  return notes.value
-    .filter(inView)
-    .filter((n) => !q || `${n.title} ${n.content}`.toLowerCase().includes(q));
-});
+// AC-014 / AC-016: search filters live as query changes; a blank query (cleared
+// field) leaves the full, recency-ordered list untouched.
+const filtered = computed(() => searchNotes(notes.value.filter(inView), query.value));
 
 const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)));
 const rows = computed(() =>

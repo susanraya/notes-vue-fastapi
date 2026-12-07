@@ -6,6 +6,7 @@ import {
   getNote,
   listNotes,
   restoreNote,
+  searchNotes,
   seedNotes,
   updateNote,
 } from "./notesStore";
@@ -169,5 +170,63 @@ describe("notesStore", () => {
     restoreNote(note);
 
     expect(listNotes().filter((n) => n.id === note.id)).toHaveLength(1);
+  });
+
+  it("[AC-014] matches a term against the title and the content, ignoring case", () => {
+    const notes = [
+      {
+        id: "n-1",
+        title: "Boiler service",
+        content: "Kieran rang back about the quote",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-01T10:00:00.000Z",
+      },
+      {
+        id: "n-2",
+        title: "Reading list",
+        content: "Piranesi is on hold",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-02T10:00:00.000Z",
+      },
+    ];
+
+    expect(searchNotes(notes, "kieran").map((n) => n.id)).toEqual(["n-1"]);
+    expect(searchNotes(notes, "PIRANESI").map((n) => n.id)).toEqual(["n-2"]);
+  });
+
+  it("[AC-015] returns no notes when the term matches nothing", () => {
+    const notes = [
+      {
+        id: "n-1",
+        title: "Boiler service",
+        content: "Kieran rang back",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-01T10:00:00.000Z",
+      },
+    ];
+
+    expect(searchNotes(notes, "xyzzy")).toEqual([]);
+  });
+
+  it("[AC-016] returns the full list unchanged when the term is blank or only whitespace", () => {
+    const notes = [
+      {
+        id: "n-1",
+        title: "Boiler service",
+        content: "Kieran rang back",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-01T10:00:00.000Z",
+      },
+      {
+        id: "n-2",
+        title: "Reading list",
+        content: "Piranesi is on hold",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-02T10:00:00.000Z",
+      },
+    ];
+
+    expect(searchNotes(notes, "")).toEqual(notes);
+    expect(searchNotes(notes, "   ")).toEqual(notes);
   });
 });

@@ -10,6 +10,8 @@ const { IconPlus, IconX, IconChevronRight, IconArrowLeft, IconAlertCircle } = Ic
 const navigate = useNavigate();
 
 const LOADED_AT = "7 Dec 2026, 09:14";
+const STORAGE_NOTICE =
+  "Notes stay only in this browser, on this device. There is no account, no backup, no export and no cross-device sync, so clearing your browser data, or opening this app in another browser or device, will not show these notes.";
 
 const TOPICS = [
   {
@@ -180,6 +182,18 @@ const ring = {
       </header>
 
       <div class="mt-6 h-0.5 w-full" :style="{ backgroundColor: brand.primaryColor }"></div>
+
+      <p
+        class="mt-3 flex items-start gap-2 text-sm leading-relaxed"
+        :style="{ color: brand.neutralColor }"
+      >
+        <IconAlertCircle
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+          :style="{ color: brand.neutralColor }"
+        />
+        <span>{{ STORAGE_NOTICE }}</span>
+      </p>
 
       <p class="mt-3 text-xs tabular-nums" :style="{ color: brand.neutralColor }">
         Offline copy, read from this device at {{ LOADED_AT }}. No network was used.

@@ -12,6 +12,8 @@ const navigate = useNavigate();
 
 const PRODUCT = "Private notes, this browser only";
 const SCREEN = "Notes";
+const STORAGE_NOTICE =
+  "Notes stay only in this browser, on this device. There is no account, no backup, no export and no cross-device sync, so clearing your browser data, or opening this app in another browser or device, will not show these notes.";
 const TODAY = "2026-12-07";
 const mix = (colour, percent) => `color-mix(in srgb, ${colour} ${percent}%, transparent)`;
 
@@ -253,6 +255,18 @@ const clearSearch = () => {
         + New note
       </button>
     </div>
+
+    <p
+      class="mt-3 flex items-start gap-2 text-[13px] leading-relaxed"
+      :style="{ color: brand.neutralColor }"
+    >
+      <IconAlertCircle
+        class="mt-0.5 h-4 w-4 shrink-0"
+        aria-hidden="true"
+        :style="{ color: brand.neutralColor }"
+      />
+      <span>{{ STORAGE_NOTICE }}</span>
+    </p>
 
     <div class="flex flex-wrap items-center gap-4 py-4">
       <div

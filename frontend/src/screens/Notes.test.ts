@@ -30,6 +30,14 @@ describe("Notes", () => {
     window.localStorage.clear();
   });
 
+  it("[AC-019] tells the user notes live only in this browser, with no backup or sync", async () => {
+    const wrapper = await mountNotes();
+
+    expect(wrapper.text()).toContain(
+      "Notes stay only in this browser, on this device. There is no account, no backup, no export and no cross-device sync, so clearing your browser data, or opening this app in another browser or device, will not show these notes.",
+    );
+  });
+
   it("[AC-007] removes a deleted note from the list and it no longer appears anywhere", async () => {
     const wrapper = await mountNotes();
 

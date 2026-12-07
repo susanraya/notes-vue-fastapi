@@ -57,6 +57,28 @@ describe("Notes", () => {
     expect(wrapper.text()).toContain("1 note deleted from this browser.");
   });
 
+  it("[AC-009] shows every saved note in a single flat list with no folders, tags or groupings", async () => {
+    const wrapper = await mountNotes();
+
+    expect(wrapper.findAll("table")).toHaveLength(1);
+    expect(wrapper.findAll("tbody")).toHaveLength(1);
+    expect(wrapper.text()).not.toContain("Folder");
+    expect(wrapper.text()).not.toContain("Tag");
+
+    expect(wrapper.text()).toContain("Boiler service, Kieran");
+    expect(wrapper.text()).toContain("Meter readings, flat 2B");
+    expect(wrapper.text()).toContain("Sourdough timings that worked");
+  });
+
+  it("[AC-010] shows each note's title and a short preview of its text", async () => {
+    const wrapper = await mountNotes();
+
+    const row = wrapper.findAll("tr").find((r) => r.text().includes("Boiler service, Kieran"));
+    expect(row).toBeTruthy();
+    expect(row!.text()).toContain("Boiler service, Kieran");
+    expect(row!.text()).toContain("Kieran rang back");
+  });
+
   it("[AC-008] keeps a deleted note gone after the app is reloaded", async () => {
     const wrapper = await mountNotes();
 

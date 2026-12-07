@@ -1,137 +1,60 @@
 <script setup>
-/* eslint-disable @typescript-eslint/no-unused-vars -- generated imports, matched generously */
-import { ref, computed, watch } from "vue";
-import { Button, Input, Label, Select, Table, THead, TBody, TR, TH, TD, Empty } from "@/lib/ui";
+import { ref, computed, onMounted, watch } from "vue";
+import { Button, Input, Label, Empty } from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
 
 const { IconPlus, IconX, IconChevronRight, IconArrowLeft, IconAlertCircle } = Icons;
 const navigate = useNavigate();
 
-const LOADED_AT = "7 Dec 2026, 09:14";
+// AC-025: notes live only in this browser, on this device, with no backup/export and
+// no cross-device sync, and clearing browser data erases them. The authoritative wording
+// comes back from /api/docs-content; this line is shown while that content is loading or
+// unreachable, so the limitation is never silently missing from the screen.
 const STORAGE_NOTICE =
   "Notes stay only in this browser, on this device. There is no account, no backup, no export and no cross-device sync, so clearing your browser data, or opening this app in another browser or device, will not show these notes.";
 
-const TOPICS = [
-  {
-    key: "create",
-    title: "Create a note",
-    summary: "Notes are plain text. What you type is exactly what is stored, nothing more.",
-    steps: [
-      "Open My notes and press New note.",
-      "Type your text. The first line becomes the title shown in the list.",
-      "Leave the editor. The note is saved as soon as it has text in it.",
-    ],
-    facts: [
-      "Asterisks, dashes and hash marks stay as the characters you typed. There is no markdown, no rich text, no checklists, no tags and no folders.",
-      "An empty note is never saved. Start one, type nothing, leave, and your list is unchanged.",
-    ],
-  },
-  {
-    key: "edit",
-    title: "Edit a note",
-    summary: "Open a note, change the text, and the new text replaces the old one on this device.",
-    steps: [
-      "Select the note in My notes to read its full text.",
-      "Change the text in the editor.",
-      "Press Save changes, or leave the editor to save.",
-    ],
-    facts: [
-      "An edited note jumps to the top of the list. The list is ordered by most recently edited, newest first.",
-      "Reopen a note any time to read all of it, not just the two-line preview.",
-    ],
-  },
-  {
-    key: "delete",
-    title: "Delete a note",
-    summary:
-      "Deleting is permanent on this device. There is no trash, no undo and no backup to restore from.",
-    steps: [
-      "Open the note you no longer want.",
-      "Press Delete note.",
-      "Confirm when the app asks. It asks once, every time.",
-    ],
-    facts: [
-      "The note leaves the list straight away and stays gone after you reload the app.",
-      "If you are unsure, clear the text instead and keep the note until you are.",
-    ],
-  },
-  {
-    key: "search",
-    title: "Search your notes",
-    summary: "Search reads the text of every note and narrows the list while you type.",
-    steps: [
-      "Press the search field at the top of My notes.",
-      "Type a word, a name or part of a word.",
-      "Clear the field to bring the whole list back in most recently edited order.",
-    ],
-    facts: [
-      "The list filters on every keystroke. There is no search button to press.",
-      "When no note contains what you typed, the list tells you nothing matched instead of showing a blank page.",
-    ],
-  },
-  {
-    key: "storage",
-    title: "Where your notes live",
-    summary:
-      "Your notes are kept in this browser's local storage, on this device, and nowhere else.",
-    steps: [],
-    facts: [
-      "There is no account and no sign-in. Nothing about you or your notes is sent anywhere.",
-      "Open this app in another browser or on another phone or laptop and you will see an empty list, not these notes.",
-    ],
-    ledger: [
-      {
-        what: "Where notes are kept",
-        how: "Local storage in this browser, on this device",
-        flag: false,
-      },
-      {
-        what: "Works without a network",
-        how: "Yes. Create, edit, delete and search all run offline",
-        flag: false,
-      },
-      { what: "Backup or export", how: "Not provided. There is no file to download", flag: false },
-      {
-        what: "Sync to another device",
-        how: "Not available. Each browser keeps its own notes",
-        flag: false,
-      },
-      { what: "Clearing browser data", how: "Erases every note here, permanently", flag: true },
-    ],
-  },
-];
-
 const query = ref("");
-const active = ref("create");
-const state = ref("ready");
+const active = ref("");
+const state = ref("loading");
+const sections = ref([]);
 
 const matches = computed(() => {
   const q = query.value.trim().toLowerCase();
-  if (!q) return TOPICS;
-  return TOPICS.filter((t) => {
-    const hay = [
-      t.title,
-      t.summary,
-      ...t.steps,
-      ...t.facts,
-      ...(t.ledger || []).map((l) => l.what + " " + l.how),
-    ]
-      .join(" ")
-      .toLowerCase();
-    return hay.includes(q);
-  });
+  if (!q) return sections.value;
+  return sections.value.filter((s) => (s.title + " " + s.body).toLowerCase().includes(q));
 });
 
-const current = computed(() => TOPICS.find((t) => t.key === active.value) || TOPICS[0]);
+const current = computed(
+  () => matches.value.find((s) => s.title === active.value) || matches.value[0],
+);
 
 watch(matches, (list) => {
-  if (list.length && !list.some((t) => t.key === active.value)) active.value = list[0].key;
+  if (list.length && !list.some((s) => s.title === active.value)) active.value = list[0].title;
 });
 
+async function loadDocs() {
+  state.value = "loading";
+  try {
+    const { data, error } = await api.GET("/api/docs-content");
+    if (error || !data) {
+      state.value = "error";
+      return;
+    }
+    sections.value = data.sections;
+    active.value = data.sections[0]?.title ?? "";
+    state.value = "ready";
+  } catch {
+    state.value = "error";
+  }
+}
+
+onMounted(loadDocs);
+
 function openFirstMatch() {
-  if (matches.value.length) active.value = matches.value[0].key;
+  if (matches.value.length) active.value = matches.value[0].title;
 }
 
 function clearSearch() {
@@ -162,8 +85,8 @@ const ring = {
             Help
           </h1>
           <p class="mt-2 text-base leading-relaxed" :style="{ color: brand.neutralColor }">
-            How to write, find and remove notes, and what happens to them when this browser is
-            cleared.
+            How to create, edit, delete and search notes, and what happens to them when this browser
+            is cleared.
           </p>
         </div>
         <Button
@@ -195,10 +118,6 @@ const ring = {
         <span>{{ STORAGE_NOTICE }}</span>
       </p>
 
-      <p class="mt-3 text-xs tabular-nums" :style="{ color: brand.neutralColor }">
-        Offline copy, read from this device at {{ LOADED_AT }}. No network was used.
-      </p>
-
       <!-- LOADING -->
       <div
         v-if="state === 'loading'"
@@ -225,6 +144,7 @@ const ring = {
             :style="{ backgroundColor: brand.neutralColor, opacity: 0.12 }"
           ></div>
         </div>
+        <p class="sr-only">Loading the help text…</p>
       </div>
 
       <!-- ERROR -->
@@ -245,8 +165,8 @@ const ring = {
           The help text could not be read
         </h2>
         <p class="mt-2 max-w-xl text-sm leading-relaxed" :style="{ color: brand.neutralColor }">
-          This page is stored with the app in your browser, and the browser refused to hand it back.
-          Your notes are untouched, and you can keep writing while this is broken.
+          The documentation could not be reached right now. Your notes are untouched, and you can
+          keep writing while this is broken.
         </p>
         <div class="mt-5 flex flex-wrap gap-3">
           <Button
@@ -257,7 +177,7 @@ const ring = {
               borderRadius: brand.radius,
               ...ring,
             }"
-            @click="state = 'ready'"
+            @click="loadDocs"
           >
             Load the help text again
           </Button>
@@ -276,6 +196,33 @@ const ring = {
         </div>
       </div>
 
+      <!-- EMPTY: the content endpoint answered but has nothing to show -->
+      <div
+        v-else-if="!sections.length"
+        class="mt-8 border-2 p-4"
+        :style="{ borderColor: brand.primaryColor, borderRadius: brand.radius }"
+      >
+        <Empty
+          title="No help topics are available"
+          description="The documentation has no content right now. Your notes are untouched."
+        >
+          <template #action>
+            <Button
+              class="min-h-[44px] px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              :style="{
+                backgroundColor: brand.primaryColor,
+                color: brand.backgroundColor,
+                borderRadius: brand.radius,
+                ...ring,
+              }"
+              @click="navigate('notes')"
+            >
+              Go to my notes
+            </Button>
+          </template>
+        </Empty>
+      </div>
+
       <!-- READY -->
       <div v-else class="mt-8 grid gap-8 lg:grid-cols-[17rem_1fr]">
         <nav aria-labelledby="contents-heading" class="lg:sticky lg:top-6 lg:self-start">
@@ -290,7 +237,7 @@ const ring = {
                 id="help-search"
                 v-model="query"
                 type="search"
-                placeholder="delete, offline, markdown"
+                placeholder="delete, offline, search"
                 class="min-h-[44px] w-full border-2 bg-transparent px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                 :style="{
                   borderColor: brand.primaryColor,
@@ -316,7 +263,7 @@ const ring = {
               </Button>
             </div>
             <p class="mt-2 text-xs tabular-nums" :style="{ color: brand.neutralColor }">
-              {{ matches.length }} of {{ TOPICS.length }} topics shown
+              {{ matches.length }} of {{ sections.length }} topics shown
             </p>
           </div>
 
@@ -326,17 +273,17 @@ const ring = {
             :style="{ borderColor: brand.primaryColor, borderRadius: brand.radius }"
           >
             <li
-              v-for="(t, i) in matches"
-              :key="t.key"
+              v-for="(s, i) in matches"
+              :key="s.title"
               :class="i === 0 ? '' : 'border-t-2'"
               :style="{ borderColor: brand.primaryColor }"
             >
               <button
                 type="button"
-                :aria-current="t.key === active ? 'true' : undefined"
+                :aria-current="s.title === active ? 'true' : undefined"
                 class="flex min-h-[44px] w-full items-center justify-between gap-3 px-3 py-3 text-left text-sm font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 hover:underline decoration-2 underline-offset-4"
                 :style="
-                  t.key === active
+                  s.title === active
                     ? {
                         backgroundColor: brand.primaryColor,
                         color: brand.backgroundColor,
@@ -344,11 +291,11 @@ const ring = {
                       }
                     : { color: brand.primaryColor, outlineColor: brand.accentColor }
                 "
-                @click="active = t.key"
+                @click="active = s.title"
               >
-                <span>{{ t.title }}</span>
+                <span>{{ s.title }}</span>
                 <IconChevronRight
-                  v-if="t.key === active"
+                  v-if="s.title === active"
                   class="h-4 w-4 shrink-0"
                   aria-hidden="true"
                 />
@@ -396,7 +343,7 @@ const ring = {
         >
           <article
             v-if="matches.length"
-            :key="current.key"
+            :key="current.title"
             class="border-2 p-5 sm:p-7"
             :style="{ borderColor: brand.primaryColor, borderRadius: brand.radius }"
           >
@@ -406,87 +353,9 @@ const ring = {
             >
               {{ current.title }}
             </h2>
-            <p class="mt-2 max-w-prose text-base leading-relaxed">{{ current.summary }}</p>
-
-            <div v-if="current.steps.length" class="mt-6">
-              <h3 class="text-sm font-bold uppercase tracking-widest">Step by step</h3>
-              <ol class="mt-3 max-w-prose space-y-3">
-                <li
-                  v-for="(s, i) in current.steps"
-                  :key="s"
-                  class="flex gap-3 text-sm leading-relaxed"
-                >
-                  <span class="w-5 shrink-0 font-bold tabular-nums">{{ i + 1 }}.</span>
-                  <span>{{ s }}</span>
-                </li>
-              </ol>
-            </div>
-
-            <div v-if="current.ledger" class="mt-7">
-              <h3 class="text-sm font-bold uppercase tracking-widest">Storage facts</h3>
-              <div
-                class="mt-3 border-2 overflow-x-auto"
-                :style="{ borderColor: brand.primaryColor, borderRadius: brand.radius }"
-              >
-                <Table class="w-full text-left text-sm" style="font-variant-numeric: tabular-nums">
-                  <THead>
-                    <TR :style="{ borderBottom: '2px solid ' + brand.primaryColor }">
-                      <TH class="px-3 py-2 text-xs font-bold uppercase tracking-widest">What</TH>
-                      <TH class="px-3 py-2 text-xs font-bold uppercase tracking-widest"
-                        >How it works here</TH
-                      >
-                    </TR>
-                  </THead>
-                  <TBody>
-                    <TR
-                      v-for="(row, i) in current.ledger"
-                      :key="row.what"
-                      :style="{ borderTop: i === 0 ? 'none' : '2px solid ' + brand.primaryColor }"
-                    >
-                      <TD class="px-3 py-3 align-top font-medium">{{ row.what }}</TD>
-                      <TD class="px-3 py-3 align-top">
-                        <span v-if="row.flag" class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <IconAlertCircle
-                            class="h-4 w-4 shrink-0"
-                            :style="{ color: brand.accentColor }"
-                            aria-hidden="true"
-                          />
-                          <span
-                            class="text-xs font-bold uppercase tracking-widest"
-                            :style="{ color: brand.accentColor }"
-                            >Warning</span
-                          >
-                          <span :style="{ color: brand.primaryColor }">{{ row.how }}</span>
-                        </span>
-                        <span v-else>{{ row.how }}</span>
-                      </TD>
-                    </TR>
-                  </TBody>
-                </Table>
-              </div>
-              <p
-                class="mt-3 max-w-prose text-sm leading-relaxed"
-                :style="{ color: brand.neutralColor }"
-              >
-                In short: these notes exist in one place. Clearing site data, using private
-                browsing, or reinstalling the browser takes them with it, and nothing can bring them
-                back.
-              </p>
-            </div>
-
-            <div class="mt-7">
-              <h3 class="text-sm font-bold uppercase tracking-widest">Good to know</h3>
-              <ul class="mt-3 max-w-prose space-y-3">
-                <li v-for="f in current.facts" :key="f" class="flex gap-3 text-sm leading-relaxed">
-                  <span
-                    class="mt-1.5 h-2 w-2 shrink-0"
-                    :style="{ backgroundColor: brand.primaryColor }"
-                    aria-hidden="true"
-                  ></span>
-                  <span>{{ f }}</span>
-                </li>
-              </ul>
-            </div>
+            <p class="mt-3 max-w-prose whitespace-pre-line text-base leading-relaxed">
+              {{ current.body }}
+            </p>
 
             <div class="mt-7 h-0.5 w-full" :style="{ backgroundColor: brand.primaryColor }"></div>
             <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -509,26 +378,6 @@ const ring = {
             </div>
           </article>
         </Transition>
-      </div>
-
-      <div
-        class="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs"
-        :style="{ color: brand.neutralColor }"
-      >
-        <span>Preview a state:</span>
-        <button
-          v-for="s in ['ready', 'loading', 'error']"
-          :key="s"
-          type="button"
-          class="min-h-[32px] underline decoration-2 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          :style="{
-            color: state === s ? brand.primaryColor : brand.neutralColor,
-            outlineColor: brand.accentColor,
-          }"
-          @click="state = s"
-        >
-          {{ s }}
-        </button>
       </div>
     </div>
   </div>

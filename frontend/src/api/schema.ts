@@ -48,6 +48,11 @@ export interface paths {
     /**
      * Get Api Docs Content
      * @description Returns static help/usage and data-storage-limitation documentation content (US-013).
+     *
+     *     Describes how to create, edit, delete and search notes (AC-024), and states
+     *     that notes are stored only in this browser on this device, with no
+     *     backup/export or cross-device sync, and that clearing browser data erases
+     *     them (AC-025).
      */
     get: operations["get_api_docs_content_api_docs_content_get"];
     put?: never;
@@ -90,6 +95,24 @@ export interface components {
       email: string;
       /** Role */
       role: string;
+    };
+    /**
+     * DocsContentResponse
+     * @description Response of GET /api/docs-content (US-013).
+     */
+    DocsContentResponse: {
+      /** Sections */
+      sections: components["schemas"]["DocsSection"][];
+    };
+    /**
+     * DocsSection
+     * @description One titled block of the static help/usage and limitation documentation.
+     */
+    DocsSection: {
+      /** Title */
+      title: string;
+      /** Body */
+      body: string;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -194,7 +217,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": Record<string, never>;
+          "application/json": components["schemas"]["DocsContentResponse"];
         };
       };
     };

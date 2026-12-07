@@ -30,3 +30,16 @@ class UserRead(ApiModel):
     id: str
     email: str
     role: str
+
+
+class DocsSection(ApiModel):
+    """One titled block of the static help/usage and limitation documentation."""
+
+    title: str
+    body: str
+
+
+class DocsContentResponse(ApiModel):
+    """Response of GET /api/docs-content (US-013)."""
+
+    sections: list[DocsSection]

@@ -73,7 +73,7 @@
       "get": {
         "tags": ["API"],
         "summary": "Get Api Docs Content",
-        "description": "Returns static help/usage and data-storage-limitation documentation content (US-013).",
+        "description": "Returns static help/usage and data-storage-limitation documentation content (US-013).\n\nDescribes how to create, edit, delete and search notes (AC-024), and states\nthat notes are stored only in this browser on this device, with no\nbackup/export or cross-device sync, and that clearing browser data erases\nthem (AC-025).",
         "operationId": "get_api_docs_content_api_docs_content_get",
         "responses": {
           "200": {
@@ -81,8 +81,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "title": "Response Get Api Docs Content Api Docs Content Get"
+                  "$ref": "#/components/schemas/DocsContentResponse"
                 }
               }
             }
@@ -134,6 +133,37 @@
         "type": "object",
         "required": ["id", "email", "role"],
         "title": "CurrentUser"
+      },
+      "DocsContentResponse": {
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/DocsSection"
+            },
+            "type": "array",
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": ["sections"],
+        "title": "DocsContentResponse",
+        "description": "Response of GET /api/docs-content (US-013)."
+      },
+      "DocsSection": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": ["title", "body"],
+        "title": "DocsSection",
+        "description": "One titled block of the static help/usage and limitation documentation."
       },
       "HTTPValidationError": {
         "properties": {

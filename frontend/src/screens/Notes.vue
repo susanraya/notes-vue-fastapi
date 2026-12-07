@@ -227,7 +227,10 @@ const clearSearch = () => {
     style="color: var(--x)"
     :style="{ color: brand.primaryColor, fontFamily: brand.fontBody }"
   >
-    <div class="flex items-end justify-between gap-4 pb-4" :style="{ borderBottom: rule }">
+    <div
+      class="flex flex-wrap items-end justify-between gap-4 pb-4"
+      :style="{ borderBottom: rule }"
+    >
       <div>
         <p
           class="text-[11px] font-bold uppercase tracking-[0.18em]"
@@ -272,7 +275,7 @@ const clearSearch = () => {
       <div
         role="group"
         aria-label="Filter by when a note was last edited"
-        class="flex"
+        class="flex w-full overflow-x-auto sm:w-auto"
         :style="{ border: rule, borderRadius: brand.radius }"
       >
         <button
@@ -387,172 +390,185 @@ const clearSearch = () => {
       </button>
     </div>
 
-    <table class="w-full text-[13px]" :style="{ borderTop: rule }">
-      <caption class="sr-only">
-        All notes, most recently edited first
-      </caption>
-      <thead>
-        <tr
-          class="text-left text-[11px] uppercase tracking-[0.14em]"
-          :style="{ borderBottom: rule, color: brand.neutralColor }"
-        >
-          <th scope="col" class="w-8 py-2"><span class="sr-only">Select</span></th>
-          <th scope="col" class="py-2 font-bold">Title</th>
-          <th scope="col" class="hidden py-2 font-bold md:table-cell">First line</th>
-          <th scope="col" class="hidden py-2 font-bold lg:table-cell">Created</th>
-          <th scope="col" class="py-2 font-bold">Edited</th>
-          <th scope="col" class="py-2 text-right font-bold">Words</th>
-        </tr>
-      </thead>
-      <tbody>
-        <template v-if="stage === 'loading'">
-          <tr v-for="i in 6" :key="'sk-' + i" :style="{ borderBottom: hair }">
-            <td class="py-3">
-              <span
-                class="block h-3 w-3 animate-pulse motion-reduce:animate-none"
-                :style="{ backgroundColor: mix(brand.primaryColor, 12) }"
-              ></span>
-            </td>
-            <td class="py-3">
-              <span
-                class="block h-3 w-40 animate-pulse motion-reduce:animate-none"
-                :style="{ backgroundColor: mix(brand.primaryColor, 12) }"
-              ></span>
-            </td>
-            <td class="hidden py-3 md:table-cell">
-              <span
-                class="block h-3 w-56 animate-pulse motion-reduce:animate-none"
-                :style="{ backgroundColor: mix(brand.primaryColor, 8) }"
-              ></span>
-            </td>
-            <td class="hidden py-3 lg:table-cell">
-              <span
-                class="block h-3 w-16 animate-pulse motion-reduce:animate-none"
-                :style="{ backgroundColor: mix(brand.primaryColor, 8) }"
-              ></span>
-            </td>
-            <td class="py-3">
-              <span
-                class="block h-3 w-24 animate-pulse motion-reduce:animate-none"
-                :style="{ backgroundColor: mix(brand.primaryColor, 8) }"
-              ></span>
-            </td>
-            <td class="py-3">
-              <span
-                class="ml-auto block h-3 w-8 animate-pulse motion-reduce:animate-none"
-                :style="{ backgroundColor: mix(brand.primaryColor, 8) }"
-              ></span>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[560px] text-[13px]" :style="{ borderTop: rule }">
+        <caption class="sr-only">
+          All notes, most recently edited first
+        </caption>
+        <thead>
+          <tr
+            class="text-left text-[11px] uppercase tracking-[0.14em]"
+            :style="{ borderBottom: rule, color: brand.neutralColor }"
+          >
+            <th scope="col" class="w-8 py-2"><span class="sr-only">Select</span></th>
+            <th scope="col" class="py-2 font-bold">Title</th>
+            <th scope="col" class="hidden py-2 font-bold md:table-cell">First line</th>
+            <th scope="col" class="hidden py-2 font-bold lg:table-cell">Created</th>
+            <th scope="col" class="py-2 font-bold">Edited</th>
+            <th scope="col" class="py-2 text-right font-bold">Words</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template v-if="stage === 'loading'">
+            <tr v-for="i in 6" :key="'sk-' + i" :style="{ borderBottom: hair }">
+              <td class="py-3">
+                <span
+                  class="block h-3 w-3 animate-pulse motion-reduce:animate-none"
+                  :style="{ backgroundColor: mix(brand.primaryColor, 12) }"
+                ></span>
+              </td>
+              <td class="py-3">
+                <span
+                  class="block h-3 w-40 animate-pulse motion-reduce:animate-none"
+                  :style="{ backgroundColor: mix(brand.primaryColor, 12) }"
+                ></span>
+              </td>
+              <td class="hidden py-3 md:table-cell">
+                <span
+                  class="block h-3 w-56 animate-pulse motion-reduce:animate-none"
+                  :style="{ backgroundColor: mix(brand.primaryColor, 8) }"
+                ></span>
+              </td>
+              <td class="hidden py-3 lg:table-cell">
+                <span
+                  class="block h-3 w-16 animate-pulse motion-reduce:animate-none"
+                  :style="{ backgroundColor: mix(brand.primaryColor, 8) }"
+                ></span>
+              </td>
+              <td class="py-3">
+                <span
+                  class="block h-3 w-24 animate-pulse motion-reduce:animate-none"
+                  :style="{ backgroundColor: mix(brand.primaryColor, 8) }"
+                ></span>
+              </td>
+              <td class="py-3">
+                <span
+                  class="ml-auto block h-3 w-8 animate-pulse motion-reduce:animate-none"
+                  :style="{ backgroundColor: mix(brand.primaryColor, 8) }"
+                ></span>
+              </td>
+            </tr>
+          </template>
+          <tr v-else-if="stage !== 'ready'">
+            <td colspan="6" class="py-10 text-center" :style="{ borderBottom: hair }">
+              <template v-if="stage === 'error'">
+                <p class="text-sm font-bold">This browser would not open the note store.</p>
+                <p class="mx-auto mt-1 max-w-md text-[13px]" :style="{ color: brand.neutralColor }">
+                  Private windows and blocked site data both stop notes from loading. Your typed
+                  search is still here.
+                </p>
+                <button
+                  type="button"
+                  :class="[
+                    'mt-4 h-9 px-4 text-xs font-bold uppercase tracking-[0.14em]',
+                    focusable,
+                  ]"
+                  :style="{
+                    border: rule,
+                    borderRadius: brand.radius,
+                    outlineColor: brand.accentColor,
+                  }"
+                  @click="retryStore"
+                >
+                  Try reading the store again
+                </button>
+              </template>
+              <template v-else-if="stage === 'first'">
+                <p class="text-sm font-bold">Nothing written yet.</p>
+                <p class="mx-auto mt-1 max-w-md text-[13px]" :style="{ color: brand.neutralColor }">
+                  Notes are plain text and are kept in this browser on this device. Start one and it
+                  lands at the top of this list.
+                </p>
+                <button
+                  type="button"
+                  :class="[
+                    'mt-4 h-9 px-4 text-xs font-bold uppercase tracking-[0.14em] text-white',
+                    focusable,
+                  ]"
+                  :style="{
+                    backgroundColor: brand.primaryColor,
+                    borderRadius: brand.radius,
+                    outlineColor: brand.accentColor,
+                  }"
+                  @click="navigate('note')"
+                >
+                  Write your first note
+                </button>
+              </template>
+              <template v-else>
+                <p class="text-sm font-bold">
+                  No note contains “{{ query || VIEWS.find((v) => v.key === view).label }}”.
+                </p>
+                <p class="mx-auto mt-1 max-w-md text-[13px]" :style="{ color: brand.neutralColor }">
+                  Search reads the title and the full text of every note. Clear it to see all
+                  {{ notes.length }} notes again.
+                </p>
+                <button
+                  type="button"
+                  :class="[
+                    'mt-4 h-9 px-4 text-xs font-bold uppercase tracking-[0.14em]',
+                    focusable,
+                  ]"
+                  :style="{
+                    border: rule,
+                    borderRadius: brand.radius,
+                    outlineColor: brand.accentColor,
+                  }"
+                  @click="clearSearch"
+                >
+                  Clear search
+                </button>
+              </template>
             </td>
           </tr>
-        </template>
-        <tr v-else-if="stage !== 'ready'">
-          <td colspan="6" class="py-10 text-center" :style="{ borderBottom: hair }">
-            <template v-if="stage === 'error'">
-              <p class="text-sm font-bold">This browser would not open the note store.</p>
-              <p class="mx-auto mt-1 max-w-md text-[13px]" :style="{ color: brand.neutralColor }">
-                Private windows and blocked site data both stop notes from loading. Your typed
-                search is still here.
-              </p>
+          <tr
+            v-for="n in rows"
+            :key="n.id"
+            class="transition-colors duration-100 hover:bg-black/[0.03] motion-reduce:transition-none"
+            :style="{
+              borderBottom: hair,
+              backgroundColor: picked.includes(n.id) ? mix(brand.primaryColor, 6) : undefined,
+            }"
+          >
+            <td class="py-2">
+              <input
+                type="checkbox"
+                :aria-label="`Select ${n.title}`"
+                :checked="picked.includes(n.id)"
+                :class="focusable"
+                :style="{ accentColor: brand.primaryColor, outlineColor: brand.accentColor }"
+                @change="toggle(n.id)"
+              />
+            </td>
+            <td class="py-2 font-semibold">
               <button
                 type="button"
-                :class="['mt-4 h-9 px-4 text-xs font-bold uppercase tracking-[0.14em]', focusable]"
-                :style="{
-                  border: rule,
-                  borderRadius: brand.radius,
-                  outlineColor: brand.accentColor,
-                }"
-                @click="retryStore"
-              >
-                Try reading the store again
-              </button>
-            </template>
-            <template v-else-if="stage === 'first'">
-              <p class="text-sm font-bold">Nothing written yet.</p>
-              <p class="mx-auto mt-1 max-w-md text-[13px]" :style="{ color: brand.neutralColor }">
-                Notes are plain text and are kept in this browser on this device. Start one and it
-                lands at the top of this list.
-              </p>
-              <button
-                type="button"
-                :class="[
-                  'mt-4 h-9 px-4 text-xs font-bold uppercase tracking-[0.14em] text-white',
-                  focusable,
-                ]"
-                :style="{
-                  backgroundColor: brand.primaryColor,
-                  borderRadius: brand.radius,
-                  outlineColor: brand.accentColor,
-                }"
+                :class="['text-left underline-offset-4 hover:underline', focusable]"
+                :style="{ outlineColor: brand.accentColor }"
                 @click="navigate('note')"
               >
-                Write your first note
+                {{ n.title }}
               </button>
-            </template>
-            <template v-else>
-              <p class="text-sm font-bold">
-                No note contains “{{ query || VIEWS.find((v) => v.key === view).label }}”.
-              </p>
-              <p class="mx-auto mt-1 max-w-md text-[13px]" :style="{ color: brand.neutralColor }">
-                Search reads the title and the full text of every note. Clear it to see all
-                {{ notes.length }} notes again.
-              </p>
-              <button
-                type="button"
-                :class="['mt-4 h-9 px-4 text-xs font-bold uppercase tracking-[0.14em]', focusable]"
-                :style="{
-                  border: rule,
-                  borderRadius: brand.radius,
-                  outlineColor: brand.accentColor,
-                }"
-                @click="clearSearch"
-              >
-                Clear search
-              </button>
-            </template>
-          </td>
-        </tr>
-        <tr
-          v-for="n in rows"
-          :key="n.id"
-          class="transition-colors duration-100 hover:bg-black/[0.03] motion-reduce:transition-none"
-          :style="{
-            borderBottom: hair,
-            backgroundColor: picked.includes(n.id) ? mix(brand.primaryColor, 6) : undefined,
-          }"
-        >
-          <td class="py-2">
-            <input
-              type="checkbox"
-              :aria-label="`Select ${n.title}`"
-              :checked="picked.includes(n.id)"
-              :class="focusable"
-              :style="{ accentColor: brand.primaryColor, outlineColor: brand.accentColor }"
-              @change="toggle(n.id)"
-            />
-          </td>
-          <td class="py-2 font-semibold">
-            <button
-              type="button"
-              :class="['text-left underline-offset-4 hover:underline', focusable]"
-              :style="{ outlineColor: brand.accentColor }"
-              @click="navigate('note')"
+            </td>
+            <td class="hidden py-2 md:table-cell" :style="{ color: brand.neutralColor }">
+              <span class="block max-w-[32ch] truncate lg:max-w-[46ch]">{{ n.content }}</span>
+            </td>
+            <td
+              class="hidden py-2 tabular-nums lg:table-cell"
+              :style="{ color: brand.neutralColor }"
             >
-              {{ n.title }}
-            </button>
-          </td>
-          <td class="hidden py-2 md:table-cell" :style="{ color: brand.neutralColor }">
-            <span class="block max-w-[32ch] truncate lg:max-w-[46ch]">{{ n.content }}</span>
-          </td>
-          <td class="hidden py-2 tabular-nums lg:table-cell" :style="{ color: brand.neutralColor }">
-            {{ fmtDay(n.created_at) }}
-          </td>
-          <td class="py-2 tabular-nums">{{ fmtStamp(n.updated_at) }}</td>
-          <td class="py-2 text-right font-semibold tabular-nums">{{ wordCount(n.content) }}</td>
-        </tr>
-      </tbody>
-    </table>
+              {{ fmtDay(n.created_at) }}
+            </td>
+            <td class="py-2 tabular-nums">{{ fmtStamp(n.updated_at) }}</td>
+            <td class="py-2 text-right font-semibold tabular-nums">{{ wordCount(n.content) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-    <div class="flex items-center justify-between gap-4 pt-3 text-xs font-semibold tabular-nums">
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 pt-3 text-xs font-semibold tabular-nums"
+    >
       <span class="flex items-center gap-4">
         <span>Page {{ page }} of {{ pageCount }}</span>
         <button

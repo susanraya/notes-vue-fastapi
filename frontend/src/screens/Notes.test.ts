@@ -252,4 +252,40 @@ describe("Notes", () => {
     expect(titles[1]).toBe("Meter readings, flat 2B");
     expect(wrapper.text()).toContain("Bike parts to order");
   });
+
+  it("[AC-021] wraps the notes list in a horizontally-scrolling box so a small touch screen never forces the whole page wider than its viewport", async () => {
+    const wrapper = await mountNotes();
+
+    const table = wrapper.find("table");
+    expect(table.exists()).toBe(true);
+    const scroller = table.element.parentElement;
+    expect(scroller?.className).toContain("overflow-x-auto");
+  });
+
+  it("[AC-021] keeps the search field full width on a small screen and lets it sit beside the filters on a wider one", async () => {
+    const wrapper = await mountNotes();
+
+    const search = wrapper.find('input[type="search"]');
+    expect(search.classes()).toContain("w-full");
+    expect(search.classes()).toContain("sm:w-72");
+  });
+
+  it("[AC-021] lets the when-edited filters scroll sideways rather than overflow the page on a narrow screen", async () => {
+    const wrapper = await mountNotes();
+
+    const group = wrapper.find('[aria-label="Filter by when a note was last edited"]');
+    expect(group.classes()).toContain("overflow-x-auto");
+  });
+
+  it("[AC-020] lays the title, the new-note action and the search row out for the room a desktop screen has, wrapping them only when space runs out", async () => {
+    const wrapper = await mountNotes();
+
+    const header = wrapper.find("h1").element.parentElement!.parentElement!;
+    expect(header.className).toContain("flex-wrap");
+    expect(header.className).toContain("justify-between");
+
+    const toolbar = wrapper.find('[aria-label="Filter by when a note was last edited"]').element
+      .parentElement!;
+    expect(toolbar.className).toContain("flex-wrap");
+  });
 });

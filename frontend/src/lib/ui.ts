@@ -85,8 +85,10 @@ export const CardFooter = styled(
   "flex items-center gap-2 border-t border-slate-100 p-5",
 );
 
+// text-base (16px) on narrow screens stops iOS Safari auto-zooming into the field on
+// focus; sm:text-sm restores the compact desktop size once there is room for it.
 const FIELD =
-  "w-full rounded-[var(--brand-radius)] border border-slate-300 bg-white px-3 py-2 text-sm " +
+  "w-full rounded-[var(--brand-radius)] border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm " +
   "placeholder:text-slate-400 focus:border-[var(--brand-primary)] focus:outline-none " +
   "focus:ring-1 focus:ring-[var(--brand-primary)]";
 
@@ -217,7 +219,9 @@ export const Badge = defineComponent({
 
 export const Table = defineComponent({
   name: "Table",
-  // The scroll wrapper is the root; what the screen sets belongs on the table.
+  // The scroll wrapper is the root; what the screen sets belongs on the table. The
+  // wrapper is what keeps a wide table usable on a small touch screen: it scrolls
+  // horizontally there instead of squashing columns or breaking the page layout.
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
     return () =>

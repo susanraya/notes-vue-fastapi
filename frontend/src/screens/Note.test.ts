@@ -239,4 +239,45 @@ describe("Note", () => {
       "Updated recipe notes",
     );
   });
+
+  it("[AC-020] lays the editor and the other-notes rail side by side once there is room, so both stay usable on a large desktop screen", async () => {
+    const wrapper = await mountNote();
+
+    const editorSection = wrapper.find("section[aria-labelledby='editor-h']");
+    const editorAndRail = editorSection.element.parentElement!.parentElement!;
+    expect(editorAndRail.className).toContain("lg:grid-cols-[minmax(0,1fr)_300px]");
+  });
+
+  it("[AC-021] stacks the editor above the other-notes rail by default so both stay usable on a small touch screen", async () => {
+    const wrapper = await mountNote();
+
+    const editorSection = wrapper.find("section[aria-labelledby='editor-h']");
+    const editorAndRail = editorSection.element.parentElement!.parentElement!;
+    // a plain `grid` with no column count set is one column until the lg: breakpoint
+    // widens it, which is what keeps a touch screen to a single, readable column
+    expect(editorAndRail.className).toContain("grid");
+    expect(editorAndRail.className).not.toContain("sm:grid-cols");
+  });
+
+  it("[AC-021] wraps the header actions and keeps every button a touch-sized target on a narrow screen", async () => {
+    const wrapper = await mountNote();
+
+    const saveButton = findButtonByText(wrapper, "Save note");
+    const actionsRow = saveButton.element.parentElement!;
+    expect(actionsRow.className).toContain("flex-wrap");
+
+    const newNoteButton = findButtonByText(wrapper, "New note");
+    expect(newNoteButton.classes().join(" ")).toContain("min-h-[44px]");
+  });
+
+  it("[AC-021] wraps the other-notes table in a horizontally-scrolling box so it never forces the page wider than a small screen's viewport", async () => {
+    const wrapper = await mountNote();
+
+    await findButtonByText(wrapper, "Standup, Thursday").trigger("click");
+    await flushPromises();
+
+    const table = wrapper.find('section[aria-labelledby="others-h"] table');
+    expect(table.exists()).toBe(true);
+    expect(table.element.parentElement?.className).toContain("overflow-x-auto");
+  });
 });

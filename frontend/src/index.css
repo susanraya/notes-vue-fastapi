@@ -16,9 +16,33 @@
   --brand-bg: #ffffff;
 }
 
+html {
+  /* A small screen is still as wide as its own viewport, never wider: this is what
+     stops a slightly-too-wide element turning into sideways page scroll on mobile. */
+  overflow-x: hidden;
+}
+
 body {
   background: var(--brand-background);
   color: var(--brand-fg);
   font-family: var(--brand-font-body);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* AC-020 / AC-021 / NFR-004: the notes list, note editor and search stay usable from a
+   small touch screen up to a large desktop one. Tables (the notes list) and long,
+   unbroken text (note content) scroll within their own box on a narrow screen instead
+   of forcing the whole page wider than the viewport. */
+table {
+  max-width: 100%;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+* {
+  overflow-wrap: break-word;
 }

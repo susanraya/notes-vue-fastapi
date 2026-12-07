@@ -92,4 +92,56 @@ describe("Note", () => {
     // and no empty note was kept in the list
     expect(wrapper.text()).not.toContain("Untitled note");
   });
+
+  it("[AC-004] edits an existing note's text and the change is kept when it is reopened", async () => {
+    const wrapper = await mountNote();
+
+    // open an existing, already-saved note
+    await findButtonByText(wrapper, "Pasta e ceci, Nonna's way").trigger("click");
+    await flushPromises();
+
+    const updated =
+      "250g chickpeas, soaked overnight, cooked slow.\nAdd extra rosemary next time, less garlic.";
+    await wrapper.find("#note-content").setValue(updated);
+
+    await findButtonByText(wrapper, "Save note").trigger("click");
+    await wait(450); // the save timer
+    await flushPromises();
+
+    // leave this note for another one
+    await findButtonByText(wrapper, "Standup, Thursday").trigger("click");
+    await flushPromises();
+
+    // and reopen it: the edited text is still there
+    await findButtonByText(wrapper, "Pasta e ceci, Nonna's way").trigger("click");
+    await flushPromises();
+
+    expect((wrapper.find("#note-content").element as HTMLTextAreaElement).value).toBe(updated);
+  });
+
+  it("[AC-005] treats a just-edited note as the most recently edited one for ordering", async () => {
+    const wrapper = await mountNote();
+
+    // "Pasta e ceci, Nonna's way" starts out behind both "Rent review" and
+    // "Standup, Thursday" in recency order
+    await findButtonByText(wrapper, "Pasta e ceci, Nonna's way").trigger("click");
+    await flushPromises();
+
+    await wrapper.find("#note-content").setValue("Made it again, worked well with less garlic.");
+
+    await findButtonByText(wrapper, "Save note").trigger("click");
+    await wait(450); // the save timer
+    await flushPromises();
+
+    // switch away so the edited note shows up among "Other notes on this device"
+    await findButtonByText(wrapper, "Standup, Thursday").trigger("click");
+    await flushPromises();
+
+    const others = wrapper.find('section[aria-labelledby="others-h"]').text();
+    const editedPos = others.indexOf("Pasta e ceci, Nonna's way");
+    const previouslyNewestPos = others.indexOf("Rent review, 42 Dalston Lane");
+    expect(editedPos).toBeGreaterThanOrEqual(0);
+    expect(previouslyNewestPos).toBeGreaterThanOrEqual(0);
+    expect(editedPos).toBeLessThan(previouslyNewestPos);
+  });
 });

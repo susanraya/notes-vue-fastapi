@@ -167,6 +167,21 @@ describe("Notes", () => {
     expect(titlesAfter[0]).toBe("Lower in the list");
   });
 
+  it("[AC-013] shows an empty state inviting the user to create their first note", async () => {
+    seedNotes([]);
+    const wrapper = await mountNotes();
+
+    expect(wrapper.text()).toContain("Nothing written yet.");
+    expect(wrapper.text()).toContain(
+      "Notes are plain text and are kept in this browser on this device. Start one and it lands at the top of this list.",
+    );
+
+    const createButton = wrapper
+      .findAll("button")
+      .find((b) => b.text() === "Write your first note");
+    expect(createButton).toBeTruthy();
+  });
+
   it("[AC-018] saves a deletion to the local browser store with no network call", async () => {
     const wrapper = await mountNotes();
 

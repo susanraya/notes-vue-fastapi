@@ -59,11 +59,11 @@ DOCS_SECTIONS: list[DocsSection] = [
     DocsSection(
         title="Where your notes live",
         body=(
-            "Notes are stored only in this browser on this device. There is no account, "
-            "no backup or export, and no cross-device sync: a note you create here will "
-            "not appear in another browser or on another device. Clearing this browser's "
-            "data (its cache, storage or history) erases your notes, so there is no copy "
-            "to recover them from."
+            "Notes are stored only in local storage in this browser on this device. "
+            "There is no account, no backup or export, and no cross-device sync: a note "
+            "you create here will not appear in another browser or on another device. "
+            "Clearing this browser's data (its cache, storage or history) erases your "
+            "notes, so there is no copy to recover them from."
         ),
     ),
 ]

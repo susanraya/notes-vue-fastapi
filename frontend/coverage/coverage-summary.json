@@ -1,9 +1,9 @@
 {
   "total": {
-    "lines": { "total": 2268, "covered": 1879, "skipped": 0, "pct": 82.84 },
-    "statements": { "total": 2268, "covered": 1879, "skipped": 0, "pct": 82.84 },
-    "functions": { "total": 115, "covered": 59, "skipped": 0, "pct": 51.3 },
-    "branches": { "total": 236, "covered": 186, "skipped": 0, "pct": 78.81 },
+    "lines": { "total": 2161, "covered": 1800, "skipped": 0, "pct": 83.29 },
+    "statements": { "total": 2161, "covered": 1800, "skipped": 0, "pct": 83.29 },
+    "functions": { "total": 131, "covered": 66, "skipped": 0, "pct": 50.38 },
+    "branches": { "total": 273, "covered": 223, "skipped": 0, "pct": 81.68 },
     "branchesTrue": { "total": 0, "covered": 0, "skipped": 0, "pct": 100 }
   },
   "/work/frontend/playwright.config.ts": {
@@ -31,10 +31,10 @@
     "branches": { "total": 1, "covered": 0, "skipped": 0, "pct": 0 }
   },
   "/work/frontend/src/api/client.ts": {
-    "lines": { "total": 10, "covered": 0, "skipped": 0, "pct": 0 },
+    "lines": { "total": 10, "covered": 6, "skipped": 0, "pct": 60 },
     "functions": { "total": 1, "covered": 0, "skipped": 0, "pct": 0 },
-    "statements": { "total": 10, "covered": 0, "skipped": 0, "pct": 0 },
-    "branches": { "total": 1, "covered": 0, "skipped": 0, "pct": 0 }
+    "statements": { "total": 10, "covered": 6, "skipped": 0, "pct": 60 },
+    "branches": { "total": 0, "covered": 0, "skipped": 0, "pct": 100 }
   },
   "/work/frontend/src/api/schema.ts": {
     "lines": { "total": 0, "covered": 0, "skipped": 0, "pct": 100 },
@@ -43,10 +43,10 @@
     "branches": { "total": 1, "covered": 1, "skipped": 0, "pct": 100 }
   },
   "/work/frontend/src/lib/api.ts": {
-    "lines": { "total": 51, "covered": 0, "skipped": 0, "pct": 0 },
-    "functions": { "total": 1, "covered": 1, "skipped": 0, "pct": 100 },
-    "statements": { "total": 51, "covered": 0, "skipped": 0, "pct": 0 },
-    "branches": { "total": 1, "covered": 1, "skipped": 0, "pct": 100 }
+    "lines": { "total": 51, "covered": 9, "skipped": 0, "pct": 17.64 },
+    "functions": { "total": 6, "covered": 0, "skipped": 0, "pct": 0 },
+    "statements": { "total": 51, "covered": 9, "skipped": 0, "pct": 17.64 },
+    "branches": { "total": 0, "covered": 0, "skipped": 0, "pct": 100 }
   },
   "/work/frontend/src/lib/brand.ts": {
     "lines": { "total": 10, "covered": 10, "skipped": 0, "pct": 100 },
@@ -67,33 +67,33 @@
     "branches": { "total": 1, "covered": 1, "skipped": 0, "pct": 100 }
   },
   "/work/frontend/src/lib/notesStore.ts": {
-    "lines": { "total": 91, "covered": 84, "skipped": 0, "pct": 92.3 },
-    "functions": { "total": 11, "covered": 11, "skipped": 0, "pct": 100 },
-    "statements": { "total": 91, "covered": 84, "skipped": 0, "pct": 92.3 },
-    "branches": { "total": 32, "covered": 23, "skipped": 0, "pct": 71.87 }
+    "lines": { "total": 101, "covered": 94, "skipped": 0, "pct": 93.06 },
+    "functions": { "total": 13, "covered": 13, "skipped": 0, "pct": 100 },
+    "statements": { "total": 101, "covered": 94, "skipped": 0, "pct": 93.06 },
+    "branches": { "total": 38, "covered": 29, "skipped": 0, "pct": 76.31 }
   },
   "/work/frontend/src/lib/ui.ts": {
-    "lines": { "total": 327, "covered": 183, "skipped": 0, "pct": 55.96 },
-    "functions": { "total": 19, "covered": 8, "skipped": 0, "pct": 42.1 },
-    "statements": { "total": 327, "covered": 183, "skipped": 0, "pct": 55.96 },
-    "branches": { "total": 15, "covered": 12, "skipped": 0, "pct": 80 }
+    "lines": { "total": 327, "covered": 200, "skipped": 0, "pct": 61.16 },
+    "functions": { "total": 19, "covered": 9, "skipped": 0, "pct": 47.36 },
+    "statements": { "total": 327, "covered": 200, "skipped": 0, "pct": 61.16 },
+    "branches": { "total": 19, "covered": 14, "skipped": 0, "pct": 73.68 }
   },
   "/work/frontend/src/screens/Help.vue": {
-    "lines": { "total": 401, "covered": 401, "skipped": 0, "pct": 100 },
-    "functions": { "total": 0, "covered": 0, "skipped": 0, "pct": 100 },
-    "statements": { "total": 401, "covered": 401, "skipped": 0, "pct": 100 },
-    "branches": { "total": 0, "covered": 0, "skipped": 0, "pct": 100 }
+    "lines": { "total": 267, "covered": 262, "skipped": 0, "pct": 98.12 },
+    "functions": { "total": 9, "covered": 4, "skipped": 0, "pct": 44.44 },
+    "statements": { "total": 267, "covered": 262, "skipped": 0, "pct": 98.12 },
+    "branches": { "total": 31, "covered": 29, "skipped": 0, "pct": 93.54 }
   },
   "/work/frontend/src/screens/Note.vue": {
     "lines": { "total": 664, "covered": 626, "skipped": 0, "pct": 94.27 },
     "functions": { "total": 25, "covered": 15, "skipped": 0, "pct": 60 },
     "statements": { "total": 664, "covered": 626, "skipped": 0, "pct": 94.27 },
-    "branches": { "total": 105, "covered": 85, "skipped": 0, "pct": 80.95 }
+    "branches": { "total": 104, "covered": 83, "skipped": 0, "pct": 79.8 }
   },
   "/work/frontend/src/screens/Notes.vue": {
-    "lines": { "total": 477, "covered": 462, "skipped": 0, "pct": 96.85 },
-    "functions": { "total": 22, "covered": 9, "skipped": 0, "pct": 40.9 },
-    "statements": { "total": 477, "covered": 462, "skipped": 0, "pct": 96.85 },
-    "branches": { "total": 55, "covered": 42, "skipped": 0, "pct": 76.36 }
+    "lines": { "total": 494, "covered": 480, "skipped": 0, "pct": 97.16 },
+    "functions": { "total": 22, "covered": 10, "skipped": 0, "pct": 45.45 },
+    "statements": { "total": 494, "covered": 480, "skipped": 0, "pct": 97.16 },
+    "branches": { "total": 54, "covered": 45, "skipped": 0, "pct": 83.33 }
   }
 }

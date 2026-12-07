@@ -119,6 +119,18 @@ describe("Note", () => {
     expect((wrapper.find("#note-content").element as HTMLTextAreaElement).value).toBe(updated);
   });
 
+  it("[AC-006] displays the full plain-text content of a note selected from the list", async () => {
+    const wrapper = await mountNote();
+
+    await findButtonByText(wrapper, "Books to find at the Barbican").trigger("click");
+    await flushPromises();
+
+    const fullContent =
+      "Gerald Murnane, The Plains\nKathleen Jamie, Sightlines\nTeju Cole, Open City (lent mine to Dan, never came back)";
+
+    expect((wrapper.find("#note-content").element as HTMLTextAreaElement).value).toBe(fullContent);
+  });
+
   it("[AC-005] treats a just-edited note as the most recently edited one for ordering", async () => {
     const wrapper = await mountNote();
 

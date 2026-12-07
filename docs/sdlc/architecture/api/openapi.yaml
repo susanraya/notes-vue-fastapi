@@ -2,6 +2,49 @@
 openapi: 3.1.0
 info:
   title: notes vue fastapi
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /api/docs-content:
+    get:
+      summary: Returns static help/usage and data-storage-limitation documentation
+        content (US-013).
+      description: Returns static help/usage and data-storage-limitation documentation
+        content (US-013).
+      operationId: get_api_docs_content
+      parameters: []
+      responses:
+        '200':
+          description: 200 {"sections":[{"title":"...","body":"..."}]}
+  /health:
+    get:
+      summary: Liveness/readiness check for the backend serving the app shell.
+      description: Liveness/readiness check for the backend serving the app shell.
+      operationId: get_health
+      parameters: []
+      responses:
+        '200':
+          description: 200 {"status":"ok"}
+components:
+  schemas:
+    note:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - content
+      - created_at
+      - updated_at

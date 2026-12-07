@@ -7,7 +7,11 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:end how-it-deploys -->
 
 <!-- sdlc:auto:start environments -->
-_No environments recorded._
+| Name | Service | Runtime | Scaling | Environment |
+|---|---|---|---|---|
+| Notes SPA (static hosting) | Amazon S3 + CloudFront | Vue 3 built static assets | CDN edge-cached, serverless | dev |
+| App & Docs Backend | AWS App Runner (container) | FastAPI 0.115 on Python 3.12 / Uvicorn | 1 instance, scale-to-low for dev | dev |
+| Application Database | Amazon RDS for PostgreSQL 16 | PostgreSQL 16 | single db.t-class instance, dev | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -15,5 +19,12 @@ _Not deployed yet._
 <!-- sdlc:auto:end live -->
 
 <!-- sdlc:auto:start topology -->
-_No deployment topology recorded._
+```mermaid
+graph LR
+  n_Notes_SPA__static_hosting_["Notes SPA (static hosting)<br/>Amazon S3 + CloudFront"]
+  n_App___Docs_Backend["App & Docs Backend<br/>AWS App Runner (container)"]
+  n_Application_Database["Application Database<br/>Amazon RDS for PostgreSQL 16"]
+  n_Notes_SPA__static_hosting_ -->|"HTTPS"| n_App___Docs_Backend
+  n_App___Docs_Backend -->|"TCP/TLS (PostgreSQL)"| n_Application_Database
+```
 <!-- sdlc:auto:end topology -->

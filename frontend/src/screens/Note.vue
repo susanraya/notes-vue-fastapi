@@ -4,7 +4,7 @@ import { Button, Input, Textarea, Label, Table, THead, TBody, TR, TH, TD, Empty 
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
-import { loadNotes, saveNotes } from "@/lib/api";
+import { seedNotes, createNote, updateNote, deleteNote, restoreNote } from "@/lib/notesStore";
 
 const {
   IconPlus,
@@ -83,7 +83,7 @@ const hairline = `color-mix(in srgb, ${brand.primaryColor} 16%, transparent)`;
 const sharp = { borderRadius: brand.radius };
 
 const screenState = ref("loading");
-const notes = ref(loadNotes(seed));
+const notes = ref(seedNotes(seed));
 const initialNote =
   notes.value.slice().sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0] || null;
 const activeId = ref(initialNote ? initialNote.id : null);
@@ -109,14 +109,6 @@ const ordered = computed(() =>
   notes.value.slice().sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
 );
 const others = computed(() => ordered.value.filter((n) => n.id !== activeId.value).slice(0, 5));
-
-watch(
-  notes,
-  (list) => {
-    saveNotes(list);
-  },
-  { deep: true },
-);
 
 const firstLine = (t) => ((t || "").split("\n").find((l) => l.trim()) || "").trim();
 const displayTitle = computed(
@@ -204,27 +196,23 @@ function save(thenOpen) {
   }
   saving.value = true;
   later(() => {
-    const stamp = new Date().toISOString();
     const title = draft.title.trim() || firstLine(draft.content).slice(0, 64) || "Untitled note";
     const existing = activeNote.value;
+    let savedNote;
     if (existing) {
-      existing.title = title;
-      existing.content = draft.content;
-      existing.updated_at = stamp;
+      savedNote = updateNote(existing.id, { title, content: draft.content });
+      if (savedNote) {
+        const index = notes.value.findIndex((n) => n.id === existing.id);
+        if (index !== -1) notes.value[index] = savedNote;
+      }
     } else {
-      const id = "n-" + (17 + notes.value.length - seed.length);
-      notes.value.unshift({
-        id,
-        title,
-        content: draft.content,
-        created_at: stamp,
-        updated_at: stamp,
-      });
-      activeId.value = id;
+      savedNote = createNote({ title, content: draft.content });
+      notes.value.unshift(savedNote);
+      activeId.value = savedNote.id;
     }
     draft.title = title;
     saving.value = false;
-    savedAt.value = stamp;
+    savedAt.value = savedNote ? savedNote.updated_at : new Date().toISOString();
     if (thenOpen !== undefined) loadNote(thenOpen);
   }, 420);
 }
@@ -246,6 +234,7 @@ function doDelete() {
   const n = activeNote.value;
   if (!n) return closeConfirm();
   deleted.value = { ...n };
+  deleteNote(n.id);
   notes.value = notes.value.filter((x) => x.id !== n.id);
   closeConfirm();
   const next = ordered.value[0];
@@ -259,6 +248,7 @@ function doDelete() {
 
 function undoDelete() {
   if (!deleted.value) return;
+  restoreNote(deleted.value);
   notes.value.unshift(deleted.value);
   loadNote(deleted.value.id);
   deleted.value = null;

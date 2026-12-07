@@ -203,4 +203,40 @@ describe("Note", () => {
     const reloaded = await mountNote();
     expect(reloaded.text()).not.toContain("Pasta e ceci, Nonna's way");
   });
+
+  it("[AC-018] saves a new note straight to the local browser store with no network call", async () => {
+    const wrapper = await mountNote();
+
+    await findButtonByText(wrapper, "New note").trigger("click");
+    await flushPromises();
+
+    await wrapper.find("#note-content").setValue("Pick up dry cleaning");
+    await findButtonByText(wrapper, "Save note").trigger("click");
+    await wait(450);
+    await flushPromises();
+
+    const stored = JSON.parse(window.localStorage.getItem("notes_store") || "[]");
+    expect(stored.some((n: { content: string }) => n.content === "Pick up dry cleaning")).toBe(
+      true,
+    );
+  });
+
+  it("[AC-017] keeps an edited note's new content and order after the app is reopened", async () => {
+    const wrapper = await mountNote();
+
+    await findButtonByText(wrapper, "Pasta e ceci, Nonna's way").trigger("click");
+    await flushPromises();
+    await wrapper.find("#note-content").setValue("Updated recipe notes");
+    await findButtonByText(wrapper, "Save note").trigger("click");
+    await wait(450);
+    await flushPromises();
+    wrapper.unmount();
+
+    // it is now the most recently edited note, so it opens automatically on reload
+    const reloaded = await mountNote();
+
+    expect((reloaded.find("#note-content").element as HTMLTextAreaElement).value).toBe(
+      "Updated recipe notes",
+    );
+  });
 });

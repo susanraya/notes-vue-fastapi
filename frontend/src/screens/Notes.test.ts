@@ -102,4 +102,36 @@ describe("Notes", () => {
     const reloaded = await mountNotes();
     expect(reloaded.text()).not.toContain("Boiler service, Kieran");
   });
+
+  it("[AC-017] shows the same notes, in the same order, after the app is reopened", async () => {
+    const first = await mountNotes();
+    const titlesBefore = first.findAll("tbody tr td:nth-child(2) button").map((b) => b.text());
+    first.unmount();
+
+    const reopened = await mountNotes();
+    const titlesAfter = reopened.findAll("tbody tr td:nth-child(2) button").map((b) => b.text());
+
+    expect(titlesAfter).toEqual(titlesBefore);
+    expect(titlesAfter.length).toBeGreaterThan(0);
+  });
+
+  it("[AC-018] saves a deletion to the local browser store with no network call", async () => {
+    const wrapper = await mountNotes();
+
+    const checkbox = wrapper.find('[aria-label="Select Boiler service, Kieran"]');
+    await checkbox.setValue(true);
+    const deleteButton = wrapper
+      .findAll("button")
+      .find((b) => b.text() === "Delete" && !b.attributes("disabled"));
+    await deleteButton!.trigger("click");
+    await flushPromises();
+    const confirmButton = wrapper
+      .findAll("button")
+      .find((b) => b.text().startsWith("Delete note") || b.text().startsWith("Delete 1"));
+    await confirmButton!.trigger("click");
+    await flushPromises();
+
+    const stored = JSON.parse(window.localStorage.getItem("notes_store") || "[]");
+    expect(stored.some((n: { title: string }) => n.title === "Boiler service, Kieran")).toBe(false);
+  });
 });

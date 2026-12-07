@@ -32,17 +32,86 @@ describe("notesStore", () => {
     expect(listNotes()).toEqual(seed);
   });
 
-  it("[AC-017] does not reseed once a store already exists, and order is preserved", () => {
+  it("[AC-017] does not reseed once a store already exists", () => {
     const seed = [
-      { id: "n-1", title: "A", content: "a", created_at: "t1", updated_at: "t1" },
-      { id: "n-2", title: "B", content: "b", created_at: "t2", updated_at: "t2" },
+      {
+        id: "n-1",
+        title: "A",
+        content: "a",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-01T10:00:00.000Z",
+      },
+      {
+        id: "n-2",
+        title: "B",
+        content: "b",
+        created_at: "2026-12-02T10:00:00.000Z",
+        updated_at: "2026-12-02T10:00:00.000Z",
+      },
     ];
     seedNotes(seed);
 
     createNote({ title: "C", content: "c" });
     const again = seedNotes(seed);
 
-    expect(again.map((n) => n.title)).toEqual(["C", "A", "B"]);
+    expect(again.map((n) => n.title)).toEqual(["C", "B", "A"]);
+  });
+
+  it("[AC-011] orders the list with the most recently edited note first", () => {
+    seedNotes([
+      {
+        id: "n-1",
+        title: "Oldest edit",
+        content: "a",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-01T10:00:00.000Z",
+      },
+      {
+        id: "n-2",
+        title: "Most recent edit",
+        content: "b",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-05T10:00:00.000Z",
+      },
+      {
+        id: "n-3",
+        title: "Middle edit",
+        content: "c",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-03T10:00:00.000Z",
+      },
+    ]);
+
+    expect(listNotes().map((n) => n.title)).toEqual([
+      "Most recent edit",
+      "Middle edit",
+      "Oldest edit",
+    ]);
+  });
+
+  it("[AC-012] moves a note to the top of the list once its edit is saved", () => {
+    seedNotes([
+      {
+        id: "n-1",
+        title: "Top before edit",
+        content: "a",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-05T10:00:00.000Z",
+      },
+      {
+        id: "n-2",
+        title: "Edited to the top",
+        content: "b",
+        created_at: "2026-12-01T10:00:00.000Z",
+        updated_at: "2026-12-01T10:00:00.000Z",
+      },
+    ]);
+
+    expect(listNotes().map((n) => n.id)).toEqual(["n-1", "n-2"]);
+
+    updateNote("n-2", { content: "b, edited just now" });
+
+    expect(listNotes().map((n) => n.id)).toEqual(["n-2", "n-1"]);
   });
 
   it("[AC-018] creates a note with no network call and it is readable right away", () => {

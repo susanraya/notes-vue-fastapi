@@ -69,6 +69,27 @@
         ]
       }
     },
+    "/api/docs-content": {
+      "get": {
+        "tags": ["API"],
+        "summary": "Get Api Docs Content",
+        "description": "Returns static help/usage and data-storage-limitation documentation content (US-013).",
+        "operationId": "get_api_docs_content_api_docs_content_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Get Api Docs Content Api Docs Content Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",

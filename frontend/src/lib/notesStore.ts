@@ -23,8 +23,16 @@ function cloneNotes(notes: NoteRecord[]): NoteRecord[] {
   return notes.map((n) => ({ ...n }));
 }
 
-// The order of the array is the order the list and the undo/restore path rely on:
-// this reads it back exactly as it was written, with no re-sorting.
+// AC-011 / AC-012: the list is always handed out most-recently-edited first. A saved
+// edit bumps updated_at, so the very next read puts that note back at the top.
+function sortByRecency(notes: NoteRecord[]): NoteRecord[] {
+  return [...notes].sort(
+    (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
+  );
+}
+
+// The order written to storage is just insertion order; it is readAll's callers
+// (listNotes, seedNotes) that apply the most-recently-edited-first order.
 function readAll(): NoteRecord[] {
   if (typeof window === "undefined") return [];
   try {
@@ -50,23 +58,24 @@ function writeAll(notes: NoteRecord[]): void {
 // becomes the starting list and is written through so later reads (and the other
 // screen) see the same notes.
 export function seedNotes(seed: NoteRecord[]): NoteRecord[] {
-  if (typeof window === "undefined") return cloneNotes(seed);
+  if (typeof window === "undefined") return sortByRecency(cloneNotes(seed));
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw === null) {
       const initial = cloneNotes(seed);
       writeAll(initial);
-      return initial;
+      return sortByRecency(initial);
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : cloneNotes(seed);
+    return sortByRecency(Array.isArray(parsed) ? parsed : cloneNotes(seed));
   } catch {
-    return cloneNotes(seed);
+    return sortByRecency(cloneNotes(seed));
   }
 }
 
+// AC-011: always most-recently-edited first.
 export function listNotes(): NoteRecord[] {
-  return readAll();
+  return sortByRecency(readAll());
 }
 
 export function getNote(id: string): NoteRecord | undefined {

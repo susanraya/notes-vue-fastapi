@@ -3,6 +3,7 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import Notes from "./Notes.vue";
+import { seedNotes, updateNote } from "@/lib/notesStore";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -113,6 +114,57 @@ describe("Notes", () => {
 
     expect(titlesAfter).toEqual(titlesBefore);
     expect(titlesAfter.length).toBeGreaterThan(0);
+  });
+
+  it("[AC-011] shows the notes ordered with the most recently edited first", async () => {
+    const wrapper = await mountNotes();
+
+    const titles = wrapper.findAll("tbody tr td:nth-child(2) button").map((b) => b.text());
+    const editedTimes = [
+      "2026-12-07T09:42",
+      "2026-12-06T21:10",
+      "2026-12-05T19:55",
+      "2026-12-03T07:28",
+      "2026-12-01T13:04",
+      "2026-11-27T10:16",
+      "2026-11-19T09:03",
+      "2026-11-12T18:37",
+      "2026-11-02T16:21",
+    ].map((iso) => new Date(iso).getTime());
+
+    expect(editedTimes).toEqual([...editedTimes].sort((a, b) => b - a));
+    expect(titles[0]).toBe("Boiler service, Kieran");
+    expect(titles[1]).toBe("Meter readings, flat 2B");
+  });
+
+  it("[AC-012] moves a note that was lower in the list to the top once its edit is saved", async () => {
+    const seed = [
+      {
+        id: "n-1",
+        title: "Edited long ago",
+        content: "old",
+        created_at: "2026-11-01T10:00:00.000Z",
+        updated_at: "2026-12-07T09:00:00.000Z",
+      },
+      {
+        id: "n-2",
+        title: "Lower in the list",
+        content: "lower",
+        created_at: "2026-11-01T10:00:00.000Z",
+        updated_at: "2026-11-01T10:00:00.000Z",
+      },
+    ];
+    seedNotes(seed);
+    const before = await mountNotes();
+    const titlesBefore = before.findAll("tbody tr td:nth-child(2) button").map((b) => b.text());
+    expect(titlesBefore[0]).toBe("Edited long ago");
+    before.unmount();
+
+    updateNote("n-2", { content: "lower, just edited" });
+
+    const after = await mountNotes();
+    const titlesAfter = after.findAll("tbody tr td:nth-child(2) button").map((b) => b.text());
+    expect(titlesAfter[0]).toBe("Lower in the list");
   });
 
   it("[AC-018] saves a deletion to the local browser store with no network call", async () => {

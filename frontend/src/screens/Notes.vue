@@ -143,12 +143,13 @@ const inView = (note) => {
   return age <= Number(view.value);
 };
 
+// AC-011 / AC-012: notes.value is already most-recently-edited first (the notes
+// store sorts it that way), so filtering keeps that order with no resort here.
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase();
   return notes.value
     .filter(inView)
-    .filter((n) => !q || `${n.title} ${n.content}`.toLowerCase().includes(q))
-    .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
+    .filter((n) => !q || `${n.title} ${n.content}`.toLowerCase().includes(q));
 });
 
 const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)));

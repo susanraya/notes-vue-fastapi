@@ -46,3 +46,48 @@ export function clearSessionToken(): void {
     // Nothing to clear if storage was never reachable.
   }
 }
+
+// Notes are kept entirely on this device (there is no notes endpoint): the Notes and
+// Note screens both read and write the same browser-local list, so a note deleted on
+// one screen no longer shows on the other, and it stays gone after the app reloads.
+export type NoteRecord = {
+  id: string;
+  title: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+};
+
+const NOTES_STORAGE_KEY = "notes_store";
+
+function cloneNotes(notes: NoteRecord[]): NoteRecord[] {
+  return notes.map((n) => ({ ...n }));
+}
+
+// Reads the persisted note list. The first time there is nothing to read, `seed`
+// becomes the starting list and is written through so later reads (and other screens)
+// see the same notes.
+export function loadNotes(seed: NoteRecord[]): NoteRecord[] {
+  if (typeof window === "undefined") return cloneNotes(seed);
+  try {
+    const raw = window.localStorage.getItem(NOTES_STORAGE_KEY);
+    if (raw === null) {
+      const initial = cloneNotes(seed);
+      saveNotes(initial);
+      return initial;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : cloneNotes(seed);
+  } catch {
+    return cloneNotes(seed);
+  }
+}
+
+export function saveNotes(notes: NoteRecord[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+  } catch {
+    // Storage unavailable (private mode, quota): the change stays in memory only.
+  }
+}

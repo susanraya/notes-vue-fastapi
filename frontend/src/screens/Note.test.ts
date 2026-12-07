@@ -1,6 +1,6 @@
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import Note from "./Note.vue";
 
@@ -31,6 +31,10 @@ async function mountNote(): Promise<VueWrapper> {
 }
 
 describe("Note", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   it("[AC-001] saves the typed text as a new note and it appears in the notes list", async () => {
     const wrapper = await mountNote();
 
@@ -155,5 +159,48 @@ describe("Note", () => {
     expect(editedPos).toBeGreaterThanOrEqual(0);
     expect(previouslyNewestPos).toBeGreaterThanOrEqual(0);
     expect(editedPos).toBeLessThan(previouslyNewestPos);
+  });
+
+  it("[AC-007] removes a deleted note from the list and from the editor", async () => {
+    const wrapper = await mountNote();
+
+    await findButtonByText(wrapper, "Pasta e ceci, Nonna's way").trigger("click");
+    await flushPromises();
+
+    await findButtonByText(wrapper, "Delete").trigger("click");
+    await flushPromises();
+    expect(wrapper.find('[aria-label="Confirm delete"]').exists()).toBe(true);
+
+    await findButtonByText(wrapper, "Delete note").trigger("click");
+    await flushPromises();
+
+    // no longer shown as the open note in the editor (only in the transient
+    // "deleted" notice, which names it so it can be undone)
+    expect(wrapper.find("h1").text()).not.toBe("Pasta e ceci, Nonna's way");
+
+    // and no longer appears anywhere else in the app, including the "other notes" rail
+    await findButtonByText(wrapper, "Standup, Thursday").trigger("click");
+    await flushPromises();
+    const others = wrapper.find('section[aria-labelledby="others-h"]').text();
+    expect(others).not.toContain("Pasta e ceci, Nonna's way");
+  });
+
+  it("[AC-008] keeps a deleted note gone after the app is reloaded", async () => {
+    const wrapper = await mountNote();
+
+    await findButtonByText(wrapper, "Pasta e ceci, Nonna's way").trigger("click");
+    await flushPromises();
+
+    await findButtonByText(wrapper, "Delete").trigger("click");
+    await flushPromises();
+    await findButtonByText(wrapper, "Delete note").trigger("click");
+    await flushPromises();
+
+    wrapper.unmount();
+
+    // simulate reloading the app: mount a fresh instance, reading from the same
+    // on-device store
+    const reloaded = await mountNote();
+    expect(reloaded.text()).not.toContain("Pasta e ceci, Nonna's way");
   });
 });

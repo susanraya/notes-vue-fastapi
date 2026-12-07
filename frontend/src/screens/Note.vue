@@ -1,9 +1,10 @@
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, nextTick } from "vue";
+import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { Button, Input, Textarea, Label, Table, THead, TBody, TR, TH, TD, Empty } from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { loadNotes, saveNotes } from "@/lib/api";
 
 const {
   IconPlus,
@@ -82,9 +83,14 @@ const hairline = `color-mix(in srgb, ${brand.primaryColor} 16%, transparent)`;
 const sharp = { borderRadius: brand.radius };
 
 const screenState = ref("loading");
-const notes = ref(seed.slice());
-const activeId = ref("n-16");
-const draft = reactive({ title: seed[0].title, content: seed[0].content });
+const notes = ref(loadNotes(seed));
+const initialNote =
+  notes.value.slice().sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0] || null;
+const activeId = ref(initialNote ? initialNote.id : null);
+const draft = reactive({
+  title: initialNote ? initialNote.title : "",
+  content: initialNote ? initialNote.content : "",
+});
 const saving = ref(false);
 const savedAt = ref(null);
 const emptyError = ref(false);
@@ -103,6 +109,14 @@ const ordered = computed(() =>
   notes.value.slice().sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
 );
 const others = computed(() => ordered.value.filter((n) => n.id !== activeId.value).slice(0, 5));
+
+watch(
+  notes,
+  (list) => {
+    saveNotes(list);
+  },
+  { deep: true },
+);
 
 const firstLine = (t) => ((t || "").split("\n").find((l) => l.trim()) || "").trim();
 const displayTitle = computed(

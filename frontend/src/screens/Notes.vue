@@ -5,6 +5,7 @@ import { Select } from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { loadNotes, saveNotes } from "@/lib/api";
 
 const { IconX, IconAlertCircle, IconCheckCircle } = Icons;
 const navigate = useNavigate();
@@ -105,7 +106,7 @@ const VIEWS = [
 
 const PAGE_SIZE = 8;
 
-const notes = ref(SEED.slice());
+const notes = ref(loadNotes(SEED));
 const view = ref("all");
 const query = ref("");
 const picked = ref([]);
@@ -168,6 +169,14 @@ const countLabel = computed(() => {
   const n = filtered.value.length;
   return n === 1 ? "1 note" : `${n} notes`;
 });
+
+watch(
+  notes,
+  (list) => {
+    saveNotes(list);
+  },
+  { deep: true },
+);
 
 watch([query, view], () => {
   page.value = 1;
